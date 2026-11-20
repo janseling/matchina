@@ -1,4 +1,4 @@
 from .matcher import EntityMatcher
-from .strategies import AliasStrategy, ExactStrategy, FuzzyStrategy, RuleStrategy
+from .strategies import FuzzyStrategy, NameLookupStrategy, RuleStrategy
 
-__all__ = ["EntityMatcher", "ExactStrategy", "AliasStrategy", "RuleStrategy", "FuzzyStrategy"]
+__all__ = ["EntityMatcher", "NameLookupStrategy", "RuleStrategy", "FuzzyStrategy"]

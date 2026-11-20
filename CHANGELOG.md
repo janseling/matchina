@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-11-20
+
+### Added
+- 图结构数据模型：`nodes`（ENTITY/NAME 两类节点）+ `edges`（HAS_NAME/SAME_ENTITY 关系）+ FTS5 trigram 模糊索引
+- `top_k` 真正生效：返回按置信度降序的多个候选
+- 同名多实体支持：A+H 双重上市企业（如浦发银行）返回多个实体结果
+- `MatchResult` 新增 `matched_name`、`name_type` 字段
+- `Entity.names` 携带实体全部名称（修复旧版 `aliases` 恒为空的问题）
+
+### Changed
+- 匹配策略重构为三层：名称表查找 → 缩写展开 → 模糊匹配（FTS5 预筛 + Levenshtein 精排）
+- 置信度由名称类型（LEGAL/SHORT/ALIAS/FORMER/STOCK_CODE/TYPO）加权计算，不再硬编码
+- 数据文件从 `entities.db` 改名 `graph.db`
+- `search()` 返回真实相似度分数，不再固定 0.6
+- 规范化逻辑（繁简转换、去后缀）与数据写入端统一口径
+
+### Removed
+- 旧扁平表 `entities` 及 `ExactStrategy`/`AliasStrategy` 分层（功能并入 `NameLookupStrategy`）
+
 ## [0.2.4] - 2026-04-09
 
 ### Added

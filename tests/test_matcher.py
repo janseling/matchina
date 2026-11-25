@@ -84,6 +84,35 @@ class TestNormalizer:
         assert normalize_for_lookup("Tencent Ltd.") == "tencent"
         assert normalize_for_lookup("Alibaba Group") == "alibaba"
 
+    def test_suffix_without_final_period(self):
+        """公司后缀缺少结尾句点时应与标准写法归一"""
+        from matchina.utils.normalizer import normalize_for_lookup
+
+        base = normalize_for_lookup("FAMIDOC TECHNOLOGY CO., LTD.")
+        for variant in (
+            "FAMIDOC TECHNOLOGY CO., LTD",
+            "FAMIDOC TECHNOLOGY CO.,LTD",
+            "FAMIDOC TECHNOLOGY CO. LTD",
+            "FAMIDOC TECHNOLOGY CO.LTD",
+        ):
+            assert normalize_for_lookup(variant) == base == "famidoctechnology"
+
+    def test_suffix_punctuation_variants(self):
+        """DECRS 中常见的 Co Ltd. / Co., Ltd., / Co,. LTD 写法"""
+        from matchina.utils.normalizer import normalize_for_lookup
+
+        assert normalize_for_lookup(
+            "Yancheng Suhai Pharmaceutical Co Ltd."
+        ) == normalize_for_lookup(
+            "Yancheng Suhai Pharmaceutical Co. Ltd."
+        ) == "yanchengsuhaipharmaceutical"
+        assert normalize_for_lookup(
+            "Foshan Aqua Gel Biotech Co., Ltd.,"
+        ) == "foshanaquagelbiotech"
+        assert normalize_for_lookup(
+            "Shandong Lianfa Medical Plastic Products CO,. LTD"
+        ) == "shandonglianfamedicalplasticproducts"
+
     def test_lowercase(self):
         """测试小写转换"""
         from matchina.utils.normalizer import normalize_for_lookup

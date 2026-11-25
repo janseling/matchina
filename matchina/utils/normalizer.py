@@ -17,6 +17,7 @@ CN_SUFFIXES = [
 
 EN_SUFFIXES = [
     "Co., Ltd.", "Co.,Ltd.", "Co. Ltd.", "Co Ltd",
+    "Co., Ltd", "Co.,Ltd", "Co. Ltd", "Co.Ltd",
     "Holdings Ltd.", "Holdings Limited", "Company Limited",
     "Limited", "Ltd.", "Ltd",
     "Incorporated", "Inc.", "Inc",
@@ -43,6 +44,10 @@ TRADITIONAL_TO_SIMPLIFIED = {
 
 # 法定后缀判定（用于 LEGAL vs SHORT）
 _LEGAL_SUFFIX_RE = re.compile(r"(股份有限公司|有限责任公司|有限公司|集团|控股)$")
+
+# "Co., Ltd" 的各种写法（含缺句点、缺空格、逗号位置不同、公司名末尾逗号）
+_CO_LTD_RE = re.compile(r"\s*co\s*[.,\s]*ltd\.?$", re.I)
+_CO_LIMITED_RE = re.compile(r"\s*co\s*[.,\s]*limited\.?$", re.I)
 
 
 def convert_traditional(text: str) -> str:
@@ -92,16 +97,26 @@ def normalize_for_lookup(name: str) -> str:
 
 def remove_suffixes(name: str) -> str:
     """移除公司后缀（中英文，长词优先）"""
-    result = name
+    result = name.strip()
     for suffix in sorted(CN_SUFFIXES, key=len, reverse=True):
         if result.endswith(suffix) and len(result) > len(suffix):
             result = result[: -len(suffix)]
             break
-    name_lower = result.lower()
-    for suffix in sorted(EN_SUFFIXES, key=len, reverse=True):
-        if name_lower.endswith(suffix.lower()) and len(result) > len(suffix):
-            result = result[: -len(suffix)].rstrip()
+    # 统一去掉尾部标点，避免 "Co Ltd." / "Co., Ltd," 漏匹配
+    result = result.rstrip(" \t\r\n.,;:")
+    stripped_legal = False
+    for pattern in (_CO_LTD_RE, _CO_LIMITED_RE):
+        stripped = pattern.sub("", result)
+        if stripped != result:
+            result = stripped.rstrip()
+            stripped_legal = True
             break
+    if not stripped_legal:
+        name_lower = result.lower()
+        for suffix in sorted(EN_SUFFIXES, key=len, reverse=True):
+            if name_lower.endswith(suffix.lower()) and len(result) > len(suffix):
+                result = result[: -len(suffix)].rstrip(" \t\r\n.,;:")
+                break
     return result.strip()
 
 

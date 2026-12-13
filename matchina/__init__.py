@@ -14,7 +14,7 @@ Example:
 from .core.matcher import EntityMatcher, MatchResult
 from .models.entity import Entity, EntityName
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 __all__ = ["resolve", "search", "resolve_batch", "EntityMatcher", "MatchResult", "Entity", "EntityName"]
 
 # 全局 matcher 实例（懒加载）

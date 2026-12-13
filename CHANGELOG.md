@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-13
+
+### Changed
+- 数据库更新至 **13,167 家企业实体 / 27,385 个名称节点**
+- **9,287 家实体同时具备中英文名**：A 股 3,195、港股 2,681、FDA 3,354、知名企业 31、中概股 26
+- 发布数据库剔除网页抓取证据与内部匹配过程字段（`web_*`、`name_zh_lookup`、`name_zh_correction` 等）
+
+### Added
+- 中英文双语实体全量校验：A/港股按交易所 F10 官方名称逐条比对，FDA 按 NMPA/工商/网页证据核验
+- 清理 FDA 错挂中文名与截断/脏名称，实体↔名称错配率降至 0.1% 以下
+
+### Fixed
+- 修正 FDA 实体中英文名称串挂（如 Siken 3D / 立信三维、Embecta / Intradin、亿一生物 / Evereen 等）
+
 ## [0.3.0] - 2026-11-20
 
 ### Added

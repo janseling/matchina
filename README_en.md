@@ -80,15 +80,21 @@ Data is stored as a SQLite property graph (`graph.db`):
 
 Current version includes:
 
-- **7825 enterprise entities**, 18569 name nodes
-- **A-share listed companies**: 5026
-- **HK listed companies**: 2742
+- **13,167 enterprise entities**, 27,385 name nodes
+- **9,287 entities have both Chinese and English names**
+  - A-share: 3,195
+  - HK: 2,681
+  - FDA medical-device registrants: 3,354
+  - Notable enterprises: 31, US-listed Chinese companies: 26
+- **A-share listed companies**: 5,026
+- **HK listed companies**: 2,742
+- **FDA medical-device registrants**: 5,342
 - **US-listed Chinese companies**: 26 (SEC EDGAR)
 - **Notable enterprises**: 31 (manually verified)
 
-> Note: ~1800 A-share records have "English names" that are actually mixed
-> Chinese+English strings (e.g. "时代新材 Co., Ltd.") which merge with the
-> Chinese name after normalization. English full-name coverage is ~77%.
+> All 9,287 bilingual entities were fully validated: A-share/HK pairs against
+> exchange F10 official names, FDA pairs against NMPA/registry/web evidence.
+> The entity-to-name mismatch rate is below 0.1%.
 
 ## API Reference
 

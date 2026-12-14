@@ -1,7 +1,8 @@
 """
 Matchina: 中国企业中英文名称对齐匹配库
 
-快速匹配企业名称，支持中英文、别名、模糊搜索。
+基于图结构（ENTITY/NAME 节点 + HAS_NAME/SAME_ENTITY 边）快速匹配企业名称，
+支持中英文、别名、模糊搜索，离线使用。
 
 Example:
     >>> from matchina import resolve
@@ -11,10 +12,10 @@ Example:
 """
 
 from .core.matcher import EntityMatcher, MatchResult
-from .models.entity import Entity
+from .models.entity import Entity, EntityName
 
-__version__ = "0.1.0"
-__all__ = ["resolve", "search", "resolve_batch", "EntityMatcher", "MatchResult", "Entity"]
+__version__ = "0.4.0"
+__all__ = ["resolve", "search", "resolve_batch", "EntityMatcher", "MatchResult", "Entity", "EntityName"]
 
 # 全局 matcher 实例（懒加载）
 _matcher: EntityMatcher | None = None
@@ -30,7 +31,9 @@ def _get_matcher() -> EntityMatcher:
 
 def resolve(name: str, top_k: int = 5) -> list[MatchResult]:
     """
-    快速匹配企业名称
+    匹配企业名称，返回按置信度降序的 top_k 个候选
+
+    同名多实体（如 A+H 双重上市）会返回多个结果。
 
     Args:
         name: 企业名称（中文或英文）
@@ -51,7 +54,9 @@ def resolve(name: str, top_k: int = 5) -> list[MatchResult]:
 
 def search(query: str, limit: int = 10) -> list[MatchResult]:
     """
-    模糊搜索企业名称
+    子串搜索企业名称
+
+    与 resolve 不同：不要求规范化等值，做子串匹配，适合关键词检索。
 
     Args:
         query: 搜索关键词
@@ -62,7 +67,7 @@ def search(query: str, limit: int = 10) -> list[MatchResult]:
 
     Example:
         >>> search("科技")
-        [MatchResult(name_cn='华为技术有限公司', ...), ...]
+        [MatchResult(name_cn='汉威科技', ...), ...]
     """
     return _get_matcher().search(query, limit)
 
